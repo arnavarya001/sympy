@@ -67,6 +67,10 @@ def test_issue_26630_matrix_argument():
     values = [[1, 2], [3, 4]]
     assert lambdify([matrix], expr)(values) == 30
     assert eval(lambdastr([matrix], expr))(values) == 30
+
+    for vector in (Matrix([a, b]), Matrix([[a, b]])):
+        assert lambdify([vector], a + 2*b)([1, 2]) == 5
+        assert eval(lambdastr([vector], a + 2*b))([1, 2]) == 5
 from sympy.utilities.exceptions import ignore_warnings
 from sympy.external import import_module
 from sympy.functions.special.gamma_functions import uppergamma, lowergamma

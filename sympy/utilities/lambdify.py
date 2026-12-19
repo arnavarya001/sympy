@@ -30,7 +30,7 @@ def _normalize_matrix_args(args):
 
     def normalize(arg):
         if isinstance(arg, MatrixBase):
-            return arg.tolist()
+            return list(arg) if 1 in arg.shape else arg.tolist()
         if isinstance(arg, (list, tuple)):
             return type(arg)(normalize(item) for item in arg)
         return arg
