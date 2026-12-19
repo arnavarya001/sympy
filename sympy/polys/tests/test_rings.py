@@ -2289,3 +2289,14 @@ def test_PolyElement_quo_ground():
 
     R, x = ring("x", QQ)
     assert (x**2 + 3*x + 6).quo_ground(3) == (x**2)/3 + x + 2
+
+
+def test_issue_21409_finite_field_printing():
+    R, x = ring('x', FF(7))
+    assert str(x**2 + 4*x + 3) == "x**2 + (4 mod 7)*x + 3 mod 7"
+    assert str(R(3)) == "3 mod 7"
+    assert str(R.zero) == "0 mod 7"
+    assert str(x + 1) == "x + 1 mod 7"
+    modulus = 2**127 - 1
+    R, x = ring('x', FF(modulus))
+    assert str(4*x + 3) == f"(4 mod {modulus})*x + 3 mod {modulus}"
