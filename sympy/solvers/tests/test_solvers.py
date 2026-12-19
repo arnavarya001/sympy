@@ -1,4 +1,5 @@
 from __future__ import annotations
+
 from sympy.assumptions.ask import (Q, ask)
 from sympy.core.add import Add
 from sympy.core.containers import Tuple
@@ -41,6 +42,26 @@ from sympy.polys.rootoftools import CRootOf
 
 from sympy.testing.pytest import slow, XFAIL, SKIP, raises
 from sympy.core.random import verify_numerically as tn
+
+
+def test_issue_23865_real_and_imaginary():
+    x = Symbol('x', real=True)
+    y = Symbol('y', imaginary=True)
+    assert solve(x + y, x) == []
+    assert solve(x + I, x) == []
+
+
+def test_issue_23603_inverse_with_numeric_argument():
+    class f(Function):
+        pass
+
+    class g(Function):
+        def inverse(self, argindex=1):
+            return f
+
+    x = Symbol('x')
+    assert checksol(g(x) - 1, x, f(1)) is True
+    assert solve(g(x) - 1, x) == [f(1)]
 
 from sympy.abc import a, b, c, d, e, k, h, p, x, y, z, t, q, m, R
 

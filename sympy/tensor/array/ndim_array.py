@@ -220,6 +220,11 @@ class NDimArray(Printable):
         from sympy.matrices.matrixbase import MatrixBase
         from sympy.tensor.array import SparseNDimArray
 
+        if getattr(iterable, "ndim", None) == 0 and hasattr(iterable, "item"):
+            iterable = (iterable.item(),)
+            if shape is None:
+                shape = ()
+
         if shape is None:
             if iterable is None:
                 shape = ()

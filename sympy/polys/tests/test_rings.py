@@ -1507,6 +1507,20 @@ def test_PolyElement_cofactors():
     assert g.cofactors(f) == (h, g/h, f/h)
 
 
+def test_issue_21409_finite_field_printing():
+    R, x = ring('x', FF(7))
+    assert str(x**2 + 4*x + 3) == "x**2 + (4 mod 7)*x + 3 mod 7"
+
+
+def test_issue_21460_rational_monomial_gcd():
+    R, x = ring('x', QQ)
+    assert R(4).gcd(R(6)) == R.one
+    assert (4*x).gcd(6*x) == x
+    h, a, b = (4*x).cofactors(6*x)
+    assert h*a == 4*x
+    assert h*b == 6*x
+
+
 def test_PolyElement_gcd():
     R, x, y = ring("x,y", QQ)
 

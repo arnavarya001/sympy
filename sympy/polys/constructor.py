@@ -152,6 +152,9 @@ def _construct_simple(coeffs, opt):
     # Use the maximum precision of all coefficients for the RR or CC
     # precision
     max_prec = max(c._prec for c in float_numbers) if float_numbers else 53
+    if max_prec == 1:
+        # A one-bit result can represent a numerically indistinguishable zero.
+        max_prec = 53
 
     if algebraics:
         domain, result = _construct_algebraic(coeffs, opt)
@@ -308,6 +311,8 @@ def _construct_composite(coeffs, opt):
                         float_numbers.append(y)
 
     max_prec = max(c._prec for c in float_numbers) if float_numbers else 53
+    if max_prec == 1:
+        max_prec = 53
 
     if floats and complexes:
         ground = ComplexField(prec=max_prec)

@@ -256,6 +256,10 @@ def test_issue_18038():
     raises(AttributeError, lambda: integrate((x, x)))
 
 
+def test_issue_16275_string_variable():
+    assert integrate('x+c', 'x') == integrate('x+c', Symbol('x'))
+
+
 def test_integrate_poly():
     p = Poly(x + x**2*y + y**3, x, y)
 

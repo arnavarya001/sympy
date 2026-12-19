@@ -19,6 +19,11 @@ from sympy.core.symbol import Str
 from sympy.abc import x, y, z, a, b
 
 
+def test_issue_21571_reciprocal_product():
+    assert powsimp(sqrt(x*y)/(x*y)) == 1/sqrt(x*y)
+    assert powsimp(2*sqrt(x*y)/(x*y)) == 2/sqrt(x*y)
+
+
 def test_powsimp():
     x, y, z, n = symbols('x,y,z,n')
     f = Function('f')

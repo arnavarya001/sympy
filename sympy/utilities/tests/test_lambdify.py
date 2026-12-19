@@ -58,6 +58,15 @@ from sympy.printing.numpy import NumPyPrinter
 from sympy.utilities.lambdify import implemented_function, lambdastr
 from sympy.testing.pytest import skip
 from sympy.external.mpmath import conserve_mpmath_dps
+
+
+def test_issue_26630_matrix_argument():
+    a, b, c, d = symbols('a b c d')
+    matrix = Matrix([[a, b], [c, d]])
+    expr = a + 2*b + 3*c + 4*d
+    values = [[1, 2], [3, 4]]
+    assert lambdify([matrix], expr)(values) == 30
+    assert eval(lambdastr([matrix], expr))(values) == 30
 from sympy.utilities.exceptions import ignore_warnings
 from sympy.external import import_module
 from sympy.functions.special.gamma_functions import uppergamma, lowergamma

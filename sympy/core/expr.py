@@ -1417,7 +1417,7 @@ class Expr(Basic, EvalfMixin):
                                  [ci for ci in c if list(self.args).count(ci) > 1])
         return [c, nc]
 
-    def coeff(self, x: Expr | complex, n: SupportsIndex = 1, right: bool = False, _first: bool = True) -> Expr:
+    def coeff(self, x: Expr | complex, n: SupportsIndex | Expr = 1, right: bool = False, _first: bool = True) -> Expr:
         """
         Returns the coefficient from the term(s) containing ``x**n``. If ``n``
         is zero then all terms independent of ``x`` will be returned.
@@ -1533,7 +1533,12 @@ class Expr(Basic, EvalfMixin):
         if not isinstance(xe, Basic):
             return S.Zero
 
-        n = as_int(n)
+        try:
+            n = as_int(n)
+        except ValueError:
+            n = sympify(n)
+            if not isinstance(n, Expr) or n.is_commutative is not True:
+                raise ValueError("Expected a commutative exponent")
 
         if not xe:
             return S.Zero

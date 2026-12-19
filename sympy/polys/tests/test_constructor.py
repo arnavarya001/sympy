@@ -212,6 +212,12 @@ def test_composite_option():
         (EX, {(1, 0): EX(y)})
 
 
+def test_issue_23020_low_precision_float():
+    low = Float('1e-120', precision=1)
+    assert construct_domain([S(2), low])[0].precision == 53
+    assert construct_domain([2*x + low])[0].dom.precision == 53
+
+
 def test_precision():
     f1 = Float("1.01")
     f2 = Float("1.0000000000000000000001")

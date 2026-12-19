@@ -10,6 +10,7 @@ from sympy.tensor.array.sparse_ndim_array import (
     ImmutableSparseNDimArray, MutableSparseNDimArray)
 
 from sympy.abc import x, y
+from sympy.external import import_module
 
 mutable_array_types = [
     MutableDenseNDimArray,
@@ -22,6 +23,22 @@ array_types = [
     MutableDenseNDimArray,
     MutableSparseNDimArray
 ]
+
+numpy = import_module("numpy")
+
+
+def test_issue_19829_numpy_scalar():
+    if numpy is None:
+        return
+    for ArrayType in array_types:
+        a = ArrayType(numpy.array(3))
+        assert a.shape == ()
+        assert len(a) == 1
+        assert a[()] == 3
+        assert ArrayType(numpy.array(3), ())[()] == 3
+        empty = ArrayType(numpy.zeros(0), (0,))
+        assert empty.shape == (0,)
+        assert len(empty) == 0
 
 
 def test_array_negative_indices():

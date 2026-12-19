@@ -8,7 +8,7 @@ import types
 from sympy.assumptions import Q
 from sympy.core import Symbol, Function, Float, Rational, Integer, I, Mul, Pow, Eq, Lt, Le, Gt, Ge, Ne
 from sympy.core.singleton import S
-from sympy.functions import exp, factorial, factorial2, sin, cos, Min, Max
+from sympy.functions import exp, factorial, factorial2, sin, cos, cot, tan, Min, Max
 from sympy.logic import And, Xor
 from sympy.series import Limit
 from sympy.testing.pytest import raises
@@ -257,6 +257,20 @@ def test_functional_exponent():
     assert parse_expr("exp^y(x)", transformations=t) == (exp(x))**y
     assert parse_expr("E^y(x)", transformations=t) == exp(yfcn(x))
     assert parse_expr("a^y(x)", transformations=t) == a**(yfcn(x))
+
+
+def test_issue_21792_parenthesized_function_exponent():
+    t = standard_transformations + (convert_xor, implicit_multiplication_application)
+    x, y = Symbol('x'), Symbol('y')
+    assert parse_expr("cos^(2x)(y)", transformations=t) == cos(y)**(2*x)
+    assert parse_expr("cos^(x)(y)", transformations=t) == cos(y)**x
+
+
+def test_issue_20948_nested_implicit_functions():
+    t = standard_transformations + (implicit_multiplication_application,)
+    x = Symbol('x')
+    assert parse_expr("sin cos cot 5x + tanx", transformations=t) == (
+        sin(cos(cot(5*x))) + tan(x))
 
 
 def test_match_parentheses_implicit_multiplication():

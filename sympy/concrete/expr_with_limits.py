@@ -110,6 +110,8 @@ def _process_limits(*symbols, discrete=None):
     else:
         err_msg = 'use Interval or Relational, not Range'
     for V in symbols:
+        if isinstance(V, str):
+            V = Symbol(V)
         if isinstance(V, (Relational, BooleanFunction)):
             if discrete:
                 raise TypeError(err_msg)

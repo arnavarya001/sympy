@@ -302,14 +302,54 @@ def _implicit_application(tokens: list[TOKEN | AppliedFunction], local_dict: DIC
             if skip:
                 skip -= 1
                 continue
-            result.append((OP, ')'))
-            appendParen -= 1
+            if (nextTok[0] in (ENDMARKER, NEWLINE)
+                    or nextTok[0] == OP and nextTok[1] in ('+', '-', ',', ')')):
+                result.extend([(OP, ')')] * appendParen)
+                appendParen = 0
+            else:
+                result.append((OP, ')'))
+                appendParen -= 1
 
     if tokens:
         result.append(tokens[-1])
 
     if appendParen:
         result.extend([(OP, ')')] * appendParen)
+    return result
+
+
+def _parenthesized_function_exponents(tokens, local_dict, global_dict):
+    """Move a parenthesized exponent after the function's argument."""
+
+    def closing_paren(start):
+        depth = 0
+        for i in range(start, len(tokens)):
+            if tokens[i] == (OP, '('):
+                depth += 1
+            elif tokens[i] == (OP, ')'):
+                depth -= 1
+                if depth == 0:
+                    return i
+        return None
+
+    result = []
+    i = 0
+    while i < len(tokens):
+        if (tokens[i][0] == NAME and i + 2 < len(tokens)
+                and tokens[i + 1] == (OP, '**')
+                and tokens[i + 2] == (OP, '(')
+                and _token_callable(tokens[i], local_dict, global_dict)):
+            exponent_end = closing_paren(i + 2)
+            if (exponent_end is not None and exponent_end + 1 < len(tokens)
+                    and tokens[exponent_end + 1] == (OP, '(')):
+                argument_end = closing_paren(exponent_end + 1)
+                if argument_end is not None:
+                    result.extend([tokens[i]] + tokens[exponent_end + 1:argument_end + 1]
+                                  + [tokens[i + 1]] + tokens[i + 2:exponent_end + 1])
+                    i = argument_end + 1
+                    continue
+        result.append(tokens[i])
+        i += 1
     return result
 
 
@@ -325,6 +365,7 @@ def function_exponentiation(tokens: list[TOKEN], local_dict: DICT, global_dict: 
     >>> parse_expr('sin**4(x)', transformations=transformations)
     sin(x)**4
     """
+    tokens = _parenthesized_function_exponents(tokens, local_dict, global_dict)
     result: list[TOKEN] = []
     exponent: list[TOKEN] = []
     consuming_exponent = False
@@ -527,6 +568,27 @@ def implicit_multiplication_application(result: list[TOKEN], local_dict: DICT,
     3*x*y*z + 10*sin(x**2)**2 + tan(theta)
 
     """
+    result = _parenthesized_function_exponents(result, local_dict, global_dict)
+    expanded = []
+    i = 0
+    while i < len(result):
+        if (i + 3 < len(result) and result[i] == (NAME, 'Symbol')
+                and result[i + 1] == (OP, '(') and result[i + 3] == (OP, ')')):
+            name = result[i + 2][1][1:-1]
+            if len(name) > 2 and name[-1].isalpha():
+                prefix, argument = name[:-1], name[-1]
+                if _token_callable((NAME, prefix), local_dict, global_dict):
+                    expanded.append((NAME, prefix))
+                    if argument in local_dict or argument in global_dict:
+                        expanded.append((NAME, argument))
+                    else:
+                        expanded.extend([(NAME, 'Symbol'), (OP, '('),
+                                         (NAME, repr(argument)), (OP, ')')])
+                    i += 4
+                    continue
+        expanded.append(result[i])
+        i += 1
+    result = expanded
     for step in (split_symbols, implicit_multiplication,
                  implicit_application, function_exponentiation):
         result = step(result, local_dict, global_dict)

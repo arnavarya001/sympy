@@ -25,6 +25,21 @@ from sympy.utilities.misc import filldedent
 __doctest_requires__ = {('lambdify',): ['numpy', 'tensorflow']}
 
 
+def _normalize_matrix_args(args):
+    from sympy.matrices.matrixbase import MatrixBase
+
+    def normalize(arg):
+        if isinstance(arg, MatrixBase):
+            return arg.tolist()
+        if isinstance(arg, (list, tuple)):
+            return type(arg)(normalize(item) for item in arg)
+        return arg
+
+    if isinstance(args, (list, tuple)):
+        return normalize(args)
+    return args
+
+
 # Default namespaces, letting us define translations that can't be defined
 # by simple variable maps, like I => 1j
 MATH_DEFAULT: dict[str, Any] = {}
@@ -908,6 +923,7 @@ or tuple for the function arguments.
                 )
 
     # Get the names of the args, for creating a docstring
+    args = _normalize_matrix_args(args)
     iterable_args = (args,) if isinstance(args, Expr) else args
     names = []
 
@@ -1118,6 +1134,8 @@ def lambdastr(args, expr, printer=None, dummify=None):
         elif isinstance(expr, list):
             expr = [sub_expr(a, dummies_dict) for a in expr]
         return expr
+
+    args = _normalize_matrix_args(args)
 
     # Transform args
     def isiter(l):

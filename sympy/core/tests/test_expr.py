@@ -1433,6 +1433,15 @@ def test_nan_extractions():
         assert nan.extract_multiplicatively(r) is None
 
 
+def test_issue_26565_symbolic_power_coeff():
+    i = Symbol('i', integer=True)
+    a = Symbol('a', real=True)
+    x = Symbol('x', positive=True)
+    c = Symbol('c', real=True)
+    expr = simplify(collect((c*x**(i + a)).diff(x), x))
+    assert expr.coeff(x, i + a - 1) == c*(i + a)
+
+
 def test_coeff():
     assert (x + 1).coeff(x + 1) == 1
     assert (3*x).coeff(0) == 0

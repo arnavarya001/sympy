@@ -598,6 +598,13 @@ def test_subs_dict():
     assert (y - 2).subs(l) == 3
 
 
+def test_issue_19422_negative_float_product():
+    x, y, z = symbols('x y z')
+    assert (-1.0*x*y).subs(-1.0*x, z) == z*y
+    assert (-2.0*x*y).subs(-2.0*x, z) == z*y
+    assert (-2*x*y).subs(-2*x, z) == z*y
+
+
 def test_no_arith_subs_on_floats():
     assert (x + 3).subs(x + 3, a) == a
     assert (x + 3).subs(x + 2, a) == a + 1
