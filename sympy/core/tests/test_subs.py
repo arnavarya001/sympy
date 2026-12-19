@@ -940,3 +940,10 @@ def test_guard_against_indeterminate_evaluation():
     assert eq.subs([(y, oo), (x, 1)]) is S.NaN
     assert eq.subs({x: 1, y: oo}) is S.NaN
     assert eq.subs([(x, 1), (y, oo)], simultaneous=True) is S.NaN
+
+
+def test_issue_19422_negative_float_product():
+    x, y, z = symbols('x y z')
+    assert (-1.0*x*y).subs(-1.0*x, z) == z*y
+    assert (-2.0*x*y).subs(-2.0*x, z) == z*y
+    assert (-2*x*y).subs(-2*x, z) == z*y
