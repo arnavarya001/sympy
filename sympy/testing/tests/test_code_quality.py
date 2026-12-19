@@ -206,6 +206,8 @@ def test_files():
       o there is no do-nothing expression like `a == b` or `x + 1`
     """
 
+    bare_expr_files = []
+
     def test(fname):
         with open(fname, encoding="utf8") as test_file:
             test_this_file(fname, test_file)
@@ -214,13 +216,9 @@ def test_files():
 
     def test_this_file(fname, test_file):
         idx = None
-        code = test_file.read()
-        test_file.seek(0)  # restore reader to head
         py = fname if sep not in fname else fname.rsplit(sep, 1)[-1]
         if py.startswith('test_'):
-            idx = line_with_bare_expr(code)
-        if idx is not None:
-            assert False, message_bare_expr % (fname, idx + 1)
+            bare_expr_files.append(fname)
 
         line = None  # to flag the case where there were no lines in file
         tests = 0
@@ -313,6 +311,12 @@ def test_files():
     check_directory_tree(BIN_PATH, test, {"~", ".pyc", ".sh"}, "*")
     check_directory_tree(SYMPY_PATH, test, exclude)
     check_directory_tree(EXAMPLES_PATH, test, exclude)
+
+    for fname in bare_expr_files:
+        with open(fname, encoding="utf8") as test_file:
+            idx = line_with_bare_expr(test_file.read())
+        if idx is not None:
+            assert False, message_bare_expr % (fname, idx + 1)
 
 
 def _with_space(c):
