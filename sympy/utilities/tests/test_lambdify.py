@@ -2371,3 +2371,16 @@ def test_issue_28803_jointrandonsymbol_recursion():
 def test_frac_math():
     f = lambdify(x, [2*frac(x), -frac(x), frac(x)**2], 'math')
     assert f(1.75) == [1.5, -0.75, 0.5625]
+
+
+def test_issue_26630_matrix_argument():
+    a, b, c, d = symbols('a b c d')
+    matrix = Matrix([[a, b], [c, d]])
+    expr = a + 2*b + 3*c + 4*d
+    values = [[1, 2], [3, 4]]
+    assert lambdify([matrix], expr)(values) == 30
+    assert eval(lambdastr([matrix], expr))(values) == 30
+
+    for vector in (Matrix([a, b]), Matrix([[a, b]])):
+        assert lambdify([vector], a + 2*b)([1, 2]) == 5
+        assert eval(lambdastr([vector], a + 2*b))([1, 2]) == 5
