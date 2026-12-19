@@ -1533,18 +1533,25 @@ class Expr(Basic, EvalfMixin):
         if not isinstance(xe, Basic):
             return S.Zero
 
-        try:
-            n = as_int(n)
-        except ValueError:
-            n = sympify(n)
-            if not isinstance(n, Expr) or n.is_commutative is not True:
+        exponent: int | Expr
+        if isinstance(n, Expr):
+            if n.is_commutative is not True:
                 raise ValueError("Expected a commutative exponent")
+            exponent = n
+        else:
+            try:
+                exponent = as_int(n)
+            except ValueError:
+                value = sympify(n)
+                if not isinstance(value, Expr) or value.is_commutative is not True:
+                    raise ValueError("Expected a commutative exponent")
+                exponent = value
 
         if not xe:
             return S.Zero
 
         if xe == self:
-            if n == 1:
+            if exponent == 1:
                 return S.One
             return S.Zero
 
@@ -1556,7 +1563,7 @@ class Expr(Basic, EvalfMixin):
                 return S.Zero
             return Add(*co2)
 
-        if n == 0:
+        if exponent == 0:
             if xe.is_Add and self.is_Add:
                 c = self.coeff(xe, right=right)
                 if not c:
@@ -1567,7 +1574,7 @@ class Expr(Basic, EvalfMixin):
             return self.as_independent(xe, as_Add=True)[0]
 
         # continue with the full method, looking for this power of xe:
-        xe = xe**n
+        xe = xe**exponent
 
         def incommon(l1, l2):
             if not l1 or not l2:
