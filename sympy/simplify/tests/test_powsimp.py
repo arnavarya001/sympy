@@ -382,3 +382,8 @@ def test_powsimp_reciprocal_check():
     b = S.GoldenRatio**300 - sqrt(5)*fibonacci(300)
     expr = b*x
     assert powsimp(expr, combine='exp') == expr
+
+
+def test_issue_21571_reciprocal_product():
+    assert powsimp(sqrt(x*y)/(x*y)) == 1/sqrt(x*y)
+    assert powsimp(2*sqrt(x*y)/(x*y)) == 2/sqrt(x*y)

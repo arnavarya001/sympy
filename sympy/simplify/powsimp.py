@@ -125,6 +125,18 @@ def powsimp(expr, deep=False, combine='all', force=False, measure=count_ops):
 
     # handle the Mul
     if combine in ('exp', 'all'):
+        factors = list(expr.args)
+        for term in factors:
+            if not (term.is_Pow and term.base.is_Mul and term.base.is_commutative):
+                continue
+            inverses = [Pow(factor, -1) for factor in term.base.args]
+            if all(inverse in factors for inverse in inverses):
+                remaining = factors.copy()
+                remaining.remove(term)
+                for inverse in inverses:
+                    remaining.remove(inverse)
+                return recurse(Mul(*remaining, Pow(term.base, term.exp - 1)))
+
         # Collect base/exp data, while maintaining order in the
         # non-commutative parts of the product
         c_powers = defaultdict(list)
