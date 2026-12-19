@@ -1009,6 +1009,9 @@ def solve(f, *symbols, **flags):
             had = f[i].atoms(re, im, arg, atan2)
             if fr and fi and fr != fi and not any(
                     i.atoms(re, im, arg, atan2) - had for i in (fr, fi)):
+                if any(not part.has(*symbols) and part.is_zero is False
+                       for part in (fr, fi)):
+                    return ([], set()) if as_set else []
                 if bare_f:
                     bare_f = False
                 f[i: i + 1] = [fr, fi]
