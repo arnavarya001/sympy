@@ -1,7 +1,6 @@
 """Test sparse polynomials. """
 from __future__ import annotations
 import pickle
-import pytest
 from functools import reduce
 from operator import add, mul
 
@@ -57,14 +56,13 @@ def test_PolyRing___init__():
     assert R1.y != R3.y
 
 
-@pytest.mark.xfail
 def test_PolyRing_pickle():
     R, x, y = ring("x,y", ZZ, lex)
 
-    dumped = pickle.dumps(R)
-    loaded = pickle.loads(dumped)
-
-    assert loaded == R
+    for protocol in range(2, pickle.HIGHEST_PROTOCOL + 1):
+        loaded = pickle.loads(pickle.dumps(R, protocol))
+        assert loaded == R
+        assert loaded.gens == (x, y)
 
 
 def test_PolyRing___hash__():
@@ -362,15 +360,14 @@ def test_PolyElement___hash__():
     assert hash(x*y*z)
 
 
-@pytest.mark.xfail(reason="Pickling fails due to PolyRing.__getstate__ implementation")
 def test_PolyElement_pickle():
     R, x, y = ring("x,y", QQ, lex)
     poly = x**2 + 2*x*y + 3
 
-    dumped = pickle.dumps(poly)
-    loaded = pickle.loads(dumped)
-
-    assert loaded == poly
+    for protocol in range(2, pickle.HIGHEST_PROTOCOL + 1):
+        loaded = pickle.loads(pickle.dumps(poly, protocol))
+        assert loaded == poly
+        assert loaded.ring == R
 
 
 def test_PolyElement___eq__():
@@ -2248,21 +2245,17 @@ def test_PolyElement_parent():
     assert D.has_assoc_Ring
 
 
-@pytest.mark.xfail(reason=(
-    "PolyElement constructor prevents invalid internal states, "
-    "_check() is not used because of performance concerns."
-))
 def test_PolyElement__check():
     R, x, y = ring("x, y", ZZ)
 
     f = x**2 + 2*x*y + 3
     f._check()
 
-    invalid = object.__new__(PolyElement)
+    invalid = dict.__new__(PolyElement)
     invalid.ring = R
     dict.__init__(invalid, {(1, -1): 2})  # Invalid: negative exponent
 
-    invalid._check()
+    raises(AssertionError, invalid._check)
 
 
 def test_PolyElement_to_dict():

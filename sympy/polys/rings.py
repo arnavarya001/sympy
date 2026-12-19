@@ -799,7 +799,7 @@ class PolyRing(DefaultPrinting, IPolys[Er], Generic[Er]):
         state = self.__dict__.copy()
         del state["leading_expv"]
 
-        for key in state:
+        for key in list(state):
             if key.startswith("monomial_"):
                 del state[key]
 
