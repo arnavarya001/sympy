@@ -452,3 +452,10 @@ def test_evaluate_false_literal_fractions():
     # issue 24112
     assert str(parse_expr('-sqrt(7)/2 + 1/3 - 1/2', evaluate=False)) == (
         '-sqrt(7)/2 - 1/2 + 1/3')
+
+
+def test_issue_21792_parenthesized_function_exponent():
+    t = standard_transformations + (convert_xor, implicit_multiplication_application)
+    x, y = Symbol('x'), Symbol('y')
+    assert parse_expr("cos^(2x)(y)", transformations=t) == cos(y)**(2*x)
+    assert parse_expr("cos^(x)(y)", transformations=t) == cos(y)**x
