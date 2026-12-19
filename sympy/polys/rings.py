@@ -12,6 +12,7 @@ from typing import (
     Mapping,
     cast,
     Sequence,
+    SupportsInt,
 )
 
 from operator import add, mul, lt, le, gt, ge
@@ -28,6 +29,8 @@ from sympy.polys.densebasic import dup, dmp, dmp_to_dict, dup_from_dict, dmp_fro
 from sympy.polys.domains.compositedomain import CompositeDomain
 from sympy.polys.domains.domain import Domain, Er, Es, Et
 from sympy.polys.domains.domainelement import DomainElement
+from sympy.polys.domains.finitefield import FiniteField
+from sympy.polys.domains.modularinteger import ModularIntegerFactory
 from sympy.polys.domains.polynomialring import PolynomialRing
 from sympy.polys.heuristicgcd import heugcd
 from sympy.polys.monomials import MonomialOps
@@ -2471,11 +2474,17 @@ class PolyElement(
 
     def str(self, printer, precedence, exp_pattern, mul_symbol) -> str:
         # Use str(self.flint_poly).replace("^", "**") in case of python-flint
+        ring = self.ring
+        modular_integer = None
+        if isinstance(ring.domain, FiniteField) and ring.domain._is_flint:
+            # Flint coefficients do not include the modulus when printed.
+            modular_integer = ModularIntegerFactory(
+                ring.domain.mod, ring.domain.dom, ring.domain.sym, ring.domain)
         if not self:
-            return printer._print(self.ring.domain.zero)
+            zero = modular_integer(0) if modular_integer else ring.domain.zero
+            return printer._print(zero)
         prec_mul = precedence["Mul"]
         prec_atom = precedence["Atom"]
-        ring = self.ring
         symbols = ring.symbols
         ngens = ring.ngens
         zm = ring.zero_monom
@@ -2485,14 +2494,16 @@ class PolyElement(
             sign = " - " if negative else " + "
             sexpvs.append(sign)
             if expv == zm:
-                scoeff = printer._print(coeff)
+                display_coeff = modular_integer(int(cast(SupportsInt, coeff))) if modular_integer else coeff
+                scoeff = printer._print(display_coeff)
                 if negative and scoeff.startswith("-"):
                     scoeff = scoeff[1:]
             else:
                 if negative:
                     coeff = -coeff
                 if coeff != self.ring.domain.one:
-                    scoeff = printer.parenthesize(coeff, prec_mul, strict=True)
+                    display_coeff = modular_integer(int(cast(SupportsInt, coeff))) if modular_integer else coeff
+                    scoeff = printer.parenthesize(display_coeff, prec_mul, strict=True)
                     if ring.domain.is_FiniteField:
                         scoeff = "(" + scoeff + ")"
                 else:
