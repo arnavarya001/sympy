@@ -302,8 +302,13 @@ def _implicit_application(tokens: list[TOKEN | AppliedFunction], local_dict: DIC
             if skip:
                 skip -= 1
                 continue
-            result.append((OP, ')'))
-            appendParen -= 1
+            if (nextTok[0] in (ENDMARKER, NEWLINE)
+                    or nextTok[0] == OP and nextTok[1] in ('+', '-', ',', ')')):
+                result.extend([(OP, ')')] * appendParen)
+                appendParen = 0
+            else:
+                result.append((OP, ')'))
+                appendParen -= 1
 
     if tokens:
         result.append(tokens[-1])
@@ -527,6 +532,26 @@ def implicit_multiplication_application(result: list[TOKEN], local_dict: DICT,
     3*x*y*z + 10*sin(x**2)**2 + tan(theta)
 
     """
+    expanded = []
+    i = 0
+    while i < len(result):
+        if (i + 3 < len(result) and result[i] == (NAME, 'Symbol')
+                and result[i + 1] == (OP, '(') and result[i + 3] == (OP, ')')):
+            name = result[i + 2][1][1:-1]
+            if len(name) > 2 and name[-1].isalpha():
+                prefix, argument = name[:-1], name[-1]
+                if _token_callable((NAME, prefix), local_dict, global_dict):
+                    expanded.append((NAME, prefix))
+                    if argument in local_dict or argument in global_dict:
+                        expanded.append((NAME, argument))
+                    else:
+                        expanded.extend([(NAME, 'Symbol'), (OP, '('),
+                                         (NAME, repr(argument)), (OP, ')')])
+                    i += 4
+                    continue
+        expanded.append(result[i])
+        i += 1
+    result = expanded
     for step in (split_symbols, implicit_multiplication,
                  implicit_application, function_exponentiation):
         result = step(result, local_dict, global_dict)

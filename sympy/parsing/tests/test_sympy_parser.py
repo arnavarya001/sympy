@@ -8,7 +8,7 @@ import types
 from sympy.assumptions import Q
 from sympy.core import Symbol, Function, Float, Rational, Integer, I, Mul, Pow, Eq, Lt, Le, Gt, Ge, Ne
 from sympy.core.singleton import S
-from sympy.functions import exp, factorial, factorial2, sin, cos, Min, Max
+from sympy.functions import exp, factorial, factorial2, sin, cos, cot, tan, Min, Max
 from sympy.logic import And, Xor
 from sympy.series import Limit
 from sympy.testing.pytest import raises
@@ -452,3 +452,10 @@ def test_evaluate_false_literal_fractions():
     # issue 24112
     assert str(parse_expr('-sqrt(7)/2 + 1/3 - 1/2', evaluate=False)) == (
         '-sqrt(7)/2 - 1/2 + 1/3')
+
+
+def test_issue_20948_nested_implicit_functions():
+    t = standard_transformations + (implicit_multiplication_application,)
+    x = Symbol('x')
+    assert parse_expr("sin cos cot 5x + tanx", transformations=t) == (
+        sin(cos(cot(5*x))) + tan(x))
