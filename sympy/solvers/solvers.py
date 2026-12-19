@@ -355,7 +355,16 @@ def checksol(f, symbol, sol=None, **flags):
             val_n = val.n(18).n(12, chop=True)
             if val_n is S.NaN:
                 return False
-            return (abs(val_n) < 1e-9) is S.true
+            small = abs(val_n) < 1e-9
+            if small not in (S.true, S.false):
+                reduced = val.replace(
+                    lambda a: a.is_Function and len(a.args) == 1
+                    and a.args[0].is_Function and len(a.args[0].args) == 1
+                    and hasattr(a, 'inverse') and a.inverse() == a.args[0].func,
+                    lambda a: a.args[0].args[0])
+                if reduced != val:
+                    return reduced.is_zero
+            return small is S.true
 
     if flags.get('warn', False):
         warnings.warn("\n\tWarning: could not verify solution %s." % sol)

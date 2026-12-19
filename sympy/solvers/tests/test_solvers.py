@@ -2803,3 +2803,16 @@ def test_issue_25849():
     eq = (-d**2/(48*d + 48*c) - d*c/(24*d + 24*c) + d/48
         - c**2/(48*d + 48*c) + c/48)
     assert solve([x*a - x*b, eq], x) == {x: 0}
+
+
+def test_issue_23603_inverse_with_numeric_argument():
+    class f(Function):
+        pass
+
+    class g(Function):
+        def inverse(self, argindex=1):
+            return f
+
+    x = Symbol('x')
+    assert checksol(g(x) - 1, x, f(1)) is True
+    assert solve(g(x) - 1, x) == [f(1)]
