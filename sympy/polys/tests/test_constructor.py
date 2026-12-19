@@ -287,3 +287,9 @@ def test_issue_30061():
 
     for k in invalid:
         assert construct_domain(k) == (EX, EX(k))
+
+
+def test_issue_23020_low_precision_float():
+    low = Float('1e-120', precision=1)
+    assert construct_domain([S(2), low])[0].precision == 53
+    assert construct_domain([2*x + low])[0].dom.precision == 53
