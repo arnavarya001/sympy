@@ -2450,3 +2450,7 @@ def test_piecewise_condition_with_Ne_not_restricted_to_reals():
     assert r.subs(y, I) == -I*exp(I*z) + I
     r = integrate(Piecewise((x, Eq(y, I)), (2*x, True)), (x, 0, 1))
     assert r == Piecewise((S.Half, Eq(y, I)), (1, True))
+
+
+def test_issue_16275_string_variable():
+    assert integrate('x+c', 'x') == integrate('x+c', Symbol('x'))
