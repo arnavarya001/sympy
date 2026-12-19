@@ -2505,3 +2505,12 @@ def test__unevaluated_Mul():
 def test_Float_zero_division_error():
     # issue 27165
     assert Float('1.7567e-1417').round(15) == Float(0)
+
+
+def test_issue_26565_symbolic_power_coeff():
+    i = Symbol('i', integer=True)
+    a = Symbol('a', real=True)
+    x = Symbol('x', positive=True)
+    c = Symbol('c', real=True)
+    expr = simplify(collect((c*x**(i + a)).diff(x), x))
+    assert expr.coeff(x, i + a - 1) == c*(i + a)
