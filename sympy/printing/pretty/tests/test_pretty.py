@@ -8120,3 +8120,11 @@ def test_issue_2747():
 """
     assert pretty(expr) == ascii_str
     assert upretty(expr) == ucode_str
+
+
+def test_issue_23049_float_thresholds():
+    result = xpretty(S("1e10", rational=False), max=2, use_unicode=False)
+    assert "10" in result.splitlines()[0]
+    assert "*10" in result.splitlines()[-1]
+    result = xpretty(S("1e-10", rational=False), min=-2, use_unicode=False)
+    assert "-10" in result.splitlines()[0]

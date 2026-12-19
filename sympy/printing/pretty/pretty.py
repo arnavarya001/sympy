@@ -35,6 +35,8 @@ class PrettyPrinter(Printer):
     _default_settings = {
         "order": None,
         "full_prec": "auto",
+        "min": None,
+        "max": None,
         "use_unicode": None,
         "wrap_line": True,
         "num_columns": None,
@@ -91,7 +93,12 @@ class PrettyPrinter(Printer):
         full_prec = self._settings["full_prec"]
         if full_prec == "auto":
             full_prec = self._print_level == 1
-        return prettyForm(sstr(e, full_prec=full_prec))
+        value = sstr(e, full_prec=full_prec, min=self._settings["min"],
+                     max=self._settings["max"])
+        if (self._settings["min"] is not None or self._settings["max"] is not None) and 'e' in value:
+            mantissa, exponent = value.split('e')
+            return prettyForm(mantissa) * (prettyForm("10") ** prettyForm(str(int(exponent))))
+        return prettyForm(value)
 
     def _print_Cross(self, e):
         vec1 = e._expr1
@@ -3003,6 +3010,9 @@ def pretty_print(expr, **kwargs):
 
     full_prec : bool or string, optional (default="auto")
         Use full precision.
+
+    min, max : int or None, optional
+        Decimal exponent thresholds for fixed-point float formatting.
 
     order : bool or string, optional (default=None)
         Set to 'none' for long expressions if slow; default is None.
