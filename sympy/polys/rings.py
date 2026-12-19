@@ -2874,6 +2874,8 @@ class PolyElement(
         for mg, cg in other.iterterms():
             _mgcd = monomial_gcd(_mgcd, mg)
             _cgcd = ground_gcd(_cgcd, cg)
+        if ring.domain.is_QQ:
+            _cgcd = ring.domain.one
         h = self.new([(_mgcd, _cgcd)])
         cff = self.new([(monomial_ldiv(mf, _mgcd), ground_quo(cf, _cgcd))])
         cfg = self.new(

@@ -2289,3 +2289,12 @@ def test_PolyElement_quo_ground():
 
     R, x = ring("x", QQ)
     assert (x**2 + 3*x + 6).quo_ground(3) == (x**2)/3 + x + 2
+
+
+def test_issue_21460_rational_monomial_gcd():
+    R, x = ring('x', QQ)
+    assert R(4).gcd(R(6)) == R.one
+    assert (4*x).gcd(6*x) == x
+    h, a, b = (4*x).cofactors(6*x)
+    assert h*a == 4*x
+    assert h*b == 6*x
